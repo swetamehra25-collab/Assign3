@@ -1,66 +1,68 @@
 import { useEffect, useState } from "react";
 
-function Userlist(){
-   
-    const [user, setUser] = useState([])
-    const[search,setSearch]=useState("")
-    const [loading, setLoading] = useState(false)
+function Userlist() {
+  const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
+ 
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/users"
+        );
 
+        const data = await response.json();
 
+        setUsers(data);
+        setFilteredUsers(data);
+        setLoading(false);
+      } catch (error) {
+        console.log("Error fetching users:", error);
+        setLoading(false);
+      }
+    }
 
-    useEffect(()=>{
-        const getData=async()=>{
-            try{
-                const response=await fetch('https://jsonplaceholder.typicode.com/users')
-                const data=response.json()
-                setUser(data)
-                // console.log(data)
-                setLoading(false)
-            }
+    fetchUsers();
+  }, []);
 
-            catch(error){
-                console.log("something went wrong ",error)
-                setLoading(false)
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const filtered = users.filter((user) =>
+        user.name.toLowerCase().includes(search.toLowerCase())
+      );
 
-            }
-        }
+      setFilteredUsers(filtered);
+    }, 500);
 
+    return () => clearTimeout(timer);
+  }, [search, users]);
 
+  return (
+    <div className="container">
+      <h1>User Search App</h1>
 
-        getData()
-    },[])
-    if (loading && <p> Loading...</p>)
-        useEffect(()=>{
-            const timer=setTimeout(()=>{
-                if(search.trim()!==""){
-                    getData(search)
-                }
-            },5000)
-            return()=> clearTimeout(timer)
-        },[search])
+      <input
+        type="text"
+        placeholder="Search users..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-   
-    // const filteredData= user.filter((item)=>{
-    //       item.name.toLocalLowerCase().includes(search.toLowerCase())
-
-    // })
-        
-
-    return(
-
-<>
-<div>
-    <h1> User List</h1>
-    
- <input  type="text" placeholder="something" value={search} onChange={(e)=>setSearch(e.target.value)}/> 
-
-{/* {user.map (items=>{
-    <p> <b> Nmae:</b> {items.name}<b> Email</b> {items.email}</p> */}
-{/* })} */}
-</div>
-</>
-    
-    )}
+      {loading ? (
+        <h2>Loading...</h2>
+      ) : (
+        <ul>
+          {filteredUsers.map((user) => (
+            <li key={user.id}>{user.name}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default Userlist;
